@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qwen4-35B-A3B on a Tesla P100 — Strata 0.1.77 (SM60)</title>
+<style>
+  :root { --bg:#0d1117; --panel:#161b22; --line:#30363d; --fg:#e6edf3; --dim:#9aa4af; --acc:#3fb950; --acc2:#58a6ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  .wrap { max-width:960px; margin:0 auto; padding:48px 24px 96px; }
+  h1 { font-size:2rem; line-height:1.25; margin:0 0 8px; letter-spacing:-0.02em; }
+  h2 { font-size:1.25rem; margin:44px 0 12px; padding-bottom:6px; border-bottom:1px solid var(--line); }
+  h3 { font-size:1rem; margin:26px 0 8px; color:var(--acc2); }
+  p, li { color:var(--fg); }
+  .sub { color:var(--dim); font-size:1.02rem; margin:0 0 28px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin:24px 0 8px; }
+  .kpi { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .kpi .n { font-size:1.7rem; font-weight:650; color:var(--acc); letter-spacing:-0.02em; }
+  .kpi .l { color:var(--dim); font-size:.85rem; text-transform:uppercase; letter-spacing:.06em; }
+  table { width:100%; border-collapse:collapse; margin:14px 0; font-size:.94rem; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--dim); font-weight:600; font-size:.82rem; text-transform:uppercase; letter-spacing:.05em; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  tr.hi td { background:rgba(63,185,80,.08); font-weight:600; }
+  code, pre { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.88rem; }
+  code { background:#1f2630; padding:.1em .35em; border-radius:4px; }
+  pre { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px; overflow-x:auto; }
+  pre code { background:none; padding:0; }
+  a { color:var(--acc2); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  .note { border-left:3px solid #d29922; background:rgba(210,153,34,.08); padding:10px 14px; border-radius:0 8px 8px 0; margin:16px 0; }
+  .files { list-style:none; padding:0; }
+  .files li { padding:6px 0; border-bottom:1px solid var(--line); }
+  .files .p { font-family:ui-monospace,monospace; font-size:.85rem; color:var(--acc2); }
+  .muted { color:var(--dim); font-size:.9rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Qwen4-35B-A3B on a Tesla P100 (16 GB)</h1>
+<p class="sub">Strata <strong>0.1.77</strong>, <code>q4_lite</code> geometry, <strong>sm_60</strong> build —
+a 35B MoE model at 80 tok/s decode on a 2016 Pascal card with no tensor cores, at its firmware clock ceiling.</p>
+
+<div class="kpis">
+  <div class="kpi"><div class="n">81.3</div><div class="l">chat tok/s</div></div>
+  <div class="kpi"><div class="n">90.7</div><div class="l">code tok/s</div></div>
+  <div class="kpi"><div class="n">817–826</div><div class="l">prefill tok/s @18–23K</div></div>
+  <div class="kpi"><div class="n">70% / 84%</div><div class="l">draft acceptance</div></div>
+  <div class="kpi"><div class="n">1328 MHz</div><div class="l">SM clock (max)</div></div>
+  <div class="kpi"><div class="n">53 °C</div><div class="l">peak temp / 250 W</div></div>
+</div>
+
+<p class="muted">256-token generations, temperature 0, thinking off, warm mean of 5 runs, engine-side
+timings. Single card — the second P100 was not enumerated on this boot.</p>
+
+<h2>Setup</h2>
+<table>
+  <tr><th>Item</th><th>Value</th></tr>
+  <tr><td>Model</td><td><code>Qwen4-35B-A3B-abliterated-UD-IQ4_XS</code> (IQ4_XS, 32 GB on disk) + 2026-12-07 MTP draft head</td></tr>
+  <tr><td>Engine</td><td>Strata 0.1.77 (release <code>v0.2.29</code>, commit <code>3f72fa282</code>), CUDA 12.9.86, host g++-14</td></tr>
+  <tr><td>Architecture flags</td><td><code>-DSTRATA_GEOMETRY=q4_lite -DSTRATA_EXPERIMENTAL_SM60=ON -DCMAKE_CUDA_ARCHITECTURES=60</code></td></tr>
+  <tr><td>Binary</td><td><code>q4lite-0.1.77-p100/strata</code> — 60 <code>sm_60</code> cubins, <strong>0 <code>sm_61</code></strong></td></tr>
+  <tr><td>GPU</td><td>Tesla P100-PCIE-16GB, GP100 sm_60, 16 GiB HBM2, PCIe <code>65:00.0</code> x16, ECC off</td></tr>
+  <tr><td>Clocks / power</td><td>1328 MHz SM / 715 MHz mem (both firmware max), 250 W limit</td></tr>
+  <tr><td>Host</td><td>i9-9820X 10C/20T @ 4.4 GHz, 64 GiB DDR4-2400, kernel 7.3.8-cachyos, driver 580.196.07</td></tr>
+  <tr><td>Runtime</td><td>262,144 context, <code>--kv int8</code>, 32,768 KV cells resident, 5,325 experts / 8.45 GiB VRAM (96.6% hit)</td></tr>
+  <tr><td>Load time</td><td>25 s</td></tr>
+</table>
+
+<h2>Decode results</h2>
+<table>
+  <tr><th>Arm</th><th class="n">chat</th><th class="n">code</th><th class="n">accept</th></tr>
+  <tr class="hi"><td>0.1.77, prefill 16384 — live</td><td class="n">81.3</td><td class="n">90.7</td><td class="n">70% / 84%</td></tr>
+  <tr><td>0.1.77, prefill 16384 (confirm run)</td><td class="n">79.9</td><td class="n">89.2</td><td class="n">68% / 82%</td></tr>
+  <tr><td>0.1.77, prefill 8192</td><td class="n">77.5</td><td class="n">90.5</td><td class="n">65% / 85%</td></tr>
+  <tr><td>0.1.77, prefill 3072</td><td class="n">77.1 / 78.6</td><td class="n">89.4</td><td class="n">65–67% / 83%</td></tr>
+  <tr><td>0.1.77, <code>--spec 4</code></td><td class="n">77.3</td><td class="n">85.7</td><td class="n">61% / 72%</td></tr>
+  <tr><td>0.1.75 (A/B baseline)</td><td class="n">83.2 / 78.0</td><td class="n">90.6 / 89.7</td><td class="n">65–73% / 84%</td></tr>
+</table>
+<p class="muted">Run-to-run spread ±3–4 tok/s: 0.1.77 is at parity with 0.1.75 on GP100 — engine bumps do
+not move P100 speed. Spec 4 is a real −6% decode / −9 pp acceptance.</p>
+
+<h2>Prefill — the knob that mattered</h2>
+<table>
+  <tr><th><code>--prefill</code></th><th class="n">3.2K</th><th class="n">18K</th><th class="n">23K</th></tr>
+  <tr><td>3072</td><td class="n">—</td><td class="n">724</td><td class="n">—</td></tr>
+  <tr><td>8192</td><td class="n">—</td><td class="n">796</td><td class="n">—</td></tr>
+  <tr class="hi"><td>16384</td><td class="n">716</td><td class="n">817</td><td class="n">823–826</td></tr>
+  <tr><td>32768</td><td class="n">—</td><td class="n">839*</td><td class="n">825</td></tr>
+  <tr><td>65536</td><td class="n">—</td><td class="n">—</td><td class="n">826</td></tr>
+</table>
+<p class="muted">*16K-token prompt. 3072 was tuned for the two-card layer split; on one card bigger
+chunks win outright (+14% at 26K), and 16384 is the plateau.</p>
+
+<h2>Configuration</h2>
+<pre><code>{
+  "exe": "…/Strata-build/q4lite-0.1.77-p100/strata",
+  "drafting": "mtp", "mtp": true, "gpu": [1], "port": 8081,
+  "env": { "CUDA_DEVICE_ORDER": "PCI_BUS_ID", "STRATA_NO_ARENA_THP": "1",
+           "STRATA_Q8_SM60": "1", "STRATA_MTP_STAGE0": "1", "STRATA_MTP_Q8_SM60": "1" },
+  "args": [
+    "--pack", "…/pack-qwen4-abl",
+    "--native", "…/qwen4-abl-trunk40.gguf",
+    "--native-dense-gguf", "…/qwen4-abl-trunk40.gguf",
+    "--ple-gguf", "…/UD-IQ4_XS-00002-of-00002.gguf",
+    "--expert-profile", "…/expert-profile-q4-35b.bin",
+    "--expert-cache", "auto",
+    "--max-context", "262144",
+    "--kv", "int8", "--kv-resident", "32768",
+    "--ple-io", "mmap", "--pcie-frac", "0.05",
+    "--conversation-cache-mib", "2048",
+    "--mtp", "…/mtp-qwen4-rt-20261207", "--spec", "3",
+    "--vram-reserve-mib", "640",
+    "--prefill", "16384"
+  ]
+}</code></pre>
+
+<h2>Why this is possible on Pascal</h2>
+<p><code>q4_lite</code> is a compile-time shape and the CUDA arch is baked in, so the arity of the
+problem is: <strong>an sm_60 binary and an sm_61 binary are mutually exclusive.</strong> There are no
+PTX fallbacks and no JIT. The sm_60 build pays off because the GP100-specific paths are real:</p>
+<ul>
+  <li><code>STRATA_Q8_SM60</code> — Q8 dense store: the biggest single win of the original port</li>
+  <li><code>STRATA_MTP_STAGE0</code> + <code>STRATA_MTP_Q8_SM60</code> — MTP drafter in Q8 on Pascal, which is what lifts acceptance to 70–85%</li>
+  <li>Q4-OPT kernels — <strong>+7.3% decode</strong> (measured: <code>STRATA_Q4_OPT=0</code> is slower)</li>
+  <li>the 7-switch sm_60 perf table — <strong>+7.2%</strong> (<code>STRATA_SM60_PERF=0</code> loses it)</li>
+</ul>
+<div class="note">Decode is <strong>compute-bound</strong>: 100% SM utilisation against 18–19% HBM
+utilisation at the 1328 MHz ceiling. A 2-bit quant of the same model (29% fewer expert bytes) measured
++0.6% — quantisation cannot buy speed here. Core clock is the only decode lever, and it is already maxed.</div>
+
+<h2>Compare</h2>
+<table>
+  <tr><th>Setup</th><th class="n">chat / code tok/s</th><th>Note</th></tr>
+  <tr class="hi"><td>1× P100, Strata 0.1.77</td><td class="n">81.3 / 90.7</td><td>this page</td></tr>
+  <tr><td>2× P100 layer split, Strata 0.1.74</td><td class="n">79–81</td><td>1251 prefill @26K vs 826 here</td></tr>
+  <tr><td>1× P100, llama.cpp b13046</td><td class="n">48.4 / 45.9</td><td>same card, spec 1, <code>-cmoe</code></td></tr>
+  <tr><td>GTX 1070, Strata 0.1.77-sm61</td><td class="n">47.4–60.5</td><td>card also drives the display</td></tr>
+  <tr><td>GTX 1070, llama.cpp b13046</td><td class="n">33.6 / 38.7</td><td>2000 MiB expert cache, share 0.99</td></tr>
+</table>
+
+<h2>Files</h2>
+<ul class="files">
+  <li><a class="p" href="https://github.com/blackttc55/qwen4-35b-a3b-on-a-tesla-p100/blob/main/README.md">README.md</a> — full write-up, method, caveats</li>
+  <li><a class="p" href="https://github.com/blackttc55/qwen4-35b-a3b-on-a-tesla-p100/blob/main/configs/strata-qwen-q4-077.json">configs/strata-qwen-q4-077.json</a> — live configuration</li>
+  <li><a class="p" href="https://github.com/blackttc55/qwen4-35b-a3b-on-a-tesla-p100/tree/main/configs/variants">configs/variants/</a> — every arm measured above</li>
+  <li><a class="p" href="https://github.com/blackttc55/qwen4-35b-a3b-on-a-tesla-p100/blob/main/scripts/build-q4lite-0177-sm60.sh">scripts/build-q4lite-0177-sm60.sh</a> — one-command sm_60 rebuild</li>
+  <li><a class="p" href="https://github.com/blackttc55/qwen4-35b-a3b-on-a-tesla-p100/blob/main/scripts/bench-0177.py">scripts/bench-0177.py</a> · <a class="p" href="https://github.com/blackttc55/qwen4-35b-a3b-on-a-tesla-p100/blob/main/scripts/pf.py">pf.py</a> — harnesses</li>
+  <li><a class="p" href="https://github.com/blackttc55/qwen4-35b-a3b-on-a-tesla-p100/blob/main/results/bench-p100-0177.txt">results/bench-p100-0177.txt</a> — raw per-run numbers for all arms</li>
+  <li><a class="p" href="https://github.com/blackttc55/qwen4-35b-a3b-on-a-tesla-p100/blob/main/results/dmon-run.log">results/dmon-run.log</a> · <a class="p" href="https://github.com/blackttc55/qwen4-35b-a3b-on-a-tesla-p100/blob/main/results/env.txt">env.txt</a></li>
+</ul>
+
+<p class="muted">Measured 2026-12-08 on one Tesla P100-PCIE-16GB · Strata v0.2.29 / engine 0.1.77 ·
+CUDA 12.9.86 · driver 580.196.07 · single card because the second P100 was not enumerated on this boot.</p>
+
+</div>
+</body>
+</html>

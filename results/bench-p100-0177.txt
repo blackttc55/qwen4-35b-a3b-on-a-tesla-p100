@@ -1,0 +1,43 @@
+0.1.77-sm60 | chat: 75.2 77.0 76.6 78.4 76.4 | warm avg 77.1 | acc 65.2%
+0.1.77-sm60 | code: 89.1 86.4 89.2 90.6 91.4 | warm avg 89.4 | acc 82.6%
+0.1.77-sm60 | prefill 724 tok/s over 18079 tokens
+0.1.77-sm60 | WARM MEAN chat 77.1 code 89.4
+0.1.75-sm60 | chat: 75.4 87.9 85.3 77.3 82.5 | warm avg 83.2 | acc 72.9%
+0.1.75-sm60 | code: 89.1 90.5 91.5 89.9 90.5 | warm avg 90.6 | acc 84.6%
+0.1.75-sm60 | prefill 724 tok/s over 18079 tokens
+0.1.75-sm60 | WARM MEAN chat 83.2 code 90.6
+0.1.75b | chat: 72.4 80.1 73.3 80.7 78.1 | warm avg 78.0 | acc 65.5%
+0.1.75b | code: 89.2 89.9 90.2 90.8 87.7 | warm avg 89.7 | acc 83.9%
+0.1.75b | prefill 64 tok/s over 5 tokens
+0.1.75b | WARM MEAN chat 78.0 code 89.7
+0.1.77b | chat: 75.3 74.7 78.9 79.6 81.2 | warm avg 78.6 | acc 66.9%
+0.1.77b | code: 90.3 86.5 88.2 92.2 90.8 | warm avg 89.4 | acc 82.8%
+0.1.77b | prefill 725 tok/s over 18079 tokens
+0.1.77b | WARM MEAN chat 78.6 code 89.4
+prefill8192 | chat: 73.9 77.3 78.1 80.4 74.4 | warm avg 77.5 | acc 65.1%
+prefill8192 | code: 90.7 90.9 91.5 87.4 92.1 | warm avg 90.5 | acc 84.5%
+prefill8192 | prefill 796 tok/s over 18079 tokens
+prefill8192 | WARM MEAN chat 77.5 code 90.5
+prefill16384 | chat: 77.0 83.0 80.5 84.2 80.0 | warm avg 81.9 | acc 71.0%
+prefill16384 | code: 87.5 91.4 91.0 92.8 91.0 | warm avg 91.5 | acc 85.1%
+prefill16384 | prefill 817 tok/s over 18079 tokens
+prefill16384 | WARM MEAN chat 81.9 code 91.5
+p16384@26K | prefill 825 tok/s over 23292 tokens
+p32768@18K | prefill 839 tok/s over 16074 tokens
+p32768@26K | prefill 825 tok/s over 23292 tokens
+p65536@26K | prefill 826 tok/s over 23292 tokens
+0.1.77-final | chat: 76.3 81.8 80.1 81.2 82.0 | warm avg 81.3 | acc 70.1%
+0.1.77-final | code: 88.6 92.1 90.5 90.6 89.6 | warm avg 90.7 | acc 84.4%
+0.1.77-final | prefill 817 tok/s over 18079 tokens
+0.1.77-final | WARM MEAN chat 81.3 code 90.7
+final@26K | prefill 823 tok/s over 23292 tokens
+spec4 | chat: 74.2 77.3 75.1 79.5 77.3 | warm avg 77.3 | acc 60.7%
+spec4 | code: 86.8 86.3 85.9 86.7 83.8 | warm avg 85.7 | acc 72.4%
+spec4 | prefill 816 tok/s over 18079 tokens
+spec4 | WARM MEAN chat 77.3 code 85.7
+LIVE-8081 | chat: 76.0 77.3 82.3 78.5 81.5 | warm avg 79.9 | acc 68.1%
+LIVE-8081 | code: 89.3 91.8 85.7 89.8 89.7 | warm avg 89.2 | acc 82.2%
+LIVE-8081 | prefill 816 tok/s over 18079 tokens
+LIVE-8081 | WARM MEAN chat 79.9 code 89.2
+live@3.5K | prefill 716 tok/s over 3242 tokens
+live@26K | prefill 826 tok/s over 23292 tokens

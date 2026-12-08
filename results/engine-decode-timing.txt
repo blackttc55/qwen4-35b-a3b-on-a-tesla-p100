@@ -1,0 +1,8 @@
+strata serve: prompt 48 tokens = 43 reused + 5 read in 37 ms (133.9 tok/s), 256 generated in 2776 ms (92.2 tok/s), drafts accepted 162 of 188, 1 checkpoints
+strata serve: decode expert cache hit rate: 96.3% (86884 hits / 90240 lookups)
+strata decode timing: 96 windows, avg T 2.98, 2.67 tokens/window, 29.35 ms/window = adapt wait 0.02 + verify 23.94 (GPU-reach wait 19.74 + per-layer host 1.67 [plan 0.10 actq 0.06 jobs 0.01 CPU 1.37] + stage 0.11) + commit/emit 0.07 + draft 5.32 + adapt join 0.00 + other 0.00; per layer-window: CPU experts 0.77 (0.81 entries), VRAM hits 23.02, PCIe 0.00; 4.9 swaps/window
+strata serve: prompt 48 tokens = 43 reused + 5 read in 37 ms (135.7 tok/s), 256 generated in 2818 ms (90.8 tok/s), drafts accepted 160 of 190, 1 checkpoints
+strata serve: decode expert cache hit rate: 96.6% (88400 hits / 91520 lookups)
+strata decode timing: 4 windows, avg T 2.50, 2.00 tokens/window, 29.60 ms/window = adapt wait 0.01 + verify 25.02 (GPU-reach wait 16.78 + per-layer host 5.81 [plan 0.09 actq 0.11 jobs 0.02 CPU 5.45] + stage 0.13) + commit/emit 0.07 + draft 4.50 + adapt join 0.00 + other 0.00; per layer-window: CPU experts 3.23 (4.67 entries), VRAM hits 15.32, PCIe 0.00; 43.0 swaps/window
+strata serve: prompt 18079 tokens = 0 reused + 18079 read in 24928 ms (725.3 tok/s), 8 generated in 118 ms (67.6 tok/s), drafts accepted 4 of 6, 1 checkpoints
+strata serve: decode expert cache hit rate: 76.6% (2452 hits / 3200 lookups)

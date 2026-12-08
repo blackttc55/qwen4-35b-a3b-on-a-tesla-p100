@@ -1,0 +1,20 @@
+[Unit]
+Description=Strata Qwen4-35B-A3B on the Tesla P100
+# Give up visibly instead of retrying a broken config every 10s all night.
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Projects/Strata-0.2.29/terminal
+Environment=PYTHONUNBUFFERED=1
+ExecStart=%h/.local/share/strata-qwen/venv/bin/python -m serve.server --engine strata --config %h/.local/share/strata-qwen/strata-qwen-q4-077.json --host 127.0.0.1 --port 8081 --offline --no-api-key
+Restart=on-failure
+RestartSec=10s
+TimeoutStopSec=25
+# Model load takes ~40-90s on the 2xP100 layer split.
+TimeoutStartSec=300
+
+[Install]
+WantedBy=default.target
+# kept for reference; on this box the service is disabled after repeated 1070 hard freezes
