@@ -1,0 +1,26 @@
+# Big files to copy to the Z790 box
+generated 2026-12-08T07:03:40-05:00 on cachyos-x8664
+
+## Strata runtime (sm_61 = GTX 1070, sm_60 = P100)
+95M	/home/syndicatez790/Projects/Strata-build/q4lite-0.1.77-sm61/strata
+118M	/home/syndicatez790/Projects/Strata-build/q4lite-0.1.77-p100/strata
+36M	/home/syndicatez790/Projects/Strata-0.2.29/terminal
+
+## packs
+20G	/home/syndicatez790/.local/share/strata-qwen/pack-qwen4-q4km
+18G	/home/syndicatez790/.local/share/strata-qwen/pack-qwen4-abl
+11G	/home/syndicatez790/.local/share/strata-qwen/pack-qwen4-iq2xs
+
+## trunk views + PLE shards
+22G	~/Downloads/qwen4-q4km/trunk40.gguf
+19G	~/Downloads/qwen4-abl/qwen4-abl-trunk40.gguf
+12G	~/Downloads/qwen4-iq2s/sc117-iq2xs/trunk40.gguf
+11G	each *-00002-of-00002.gguf (the PLE shard; the same bytes across tiers of one repo)
+
+1.9G	/home/syndicatez790/.local/share/strata-qwen/mtp-qwen4-rt-20261207
+
+## llama.cpp pair (their exact quant)
+35G	/home/syndicatez790/Downloads/qwen4-uncensored
+
+## minimum set for the 1070 arms only
+  ~28 GB: binary + terminal/ + pack-qwen4-abl + qwen4-abl trunk40 + one PLE shard + mtp-rt + kit
