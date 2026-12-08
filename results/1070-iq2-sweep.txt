@@ -1,0 +1,56 @@
+ARM iq2-c2000 | filling the GPU's expert cache (2158 experts, 2.00 GiB | free 538MiB (end 536)
+iq2-c2000 | chat: 53.8 60.2 55.8 59.6 57.4 | warm avg 58.2 | acc 68.9%
+iq2-c2000 | code: 65.5 65.5 63.6 65.1 63.3 | warm avg 64.4 | acc 83.3%
+iq2-c2000 | WARM MEAN chat 58.2 code 64.4
+ARM iq2-c2200 | filling the GPU's expert cache (2374 experts, 2.20 GiB | free 334MiB (end 332)
+iq2-c2200 | chat: 56.3 58.6 60.5 57.3 60.2 | warm avg 59.1 | acc 70.9%
+iq2-c2200 | code: 62.2 63.0 64.8 66.4 62.6 | warm avg 64.2 | acc 79.5%
+iq2-c2200 | WARM MEAN chat 59.1 code 64.2
+ARM iq2-c2400 | filling the GPU's expert cache (2374 experts, 2.20 GiB | free 334MiB (end 332)
+iq2-c2400 | chat: 56.4 58.5 60.5 57.1 60.2 | warm avg 59.1 | acc 70.9%
+iq2-c2400 | code: 61.2 63.5 63.0 66.1 63.4 | warm avg 64.0 | acc 79.4%
+iq2-c2400 | WARM MEAN chat 59.1 code 64.0
+ARM iq2-c2000-s2 | filling the GPU's expert cache (2158 experts, 2.00 GiB | free 550MiB (end 550)
+iq2-c2000-s2 | chat: 53.4 56.0 55.8 54.5 55.6 | warm avg 55.5 | acc 81.4%
+iq2-c2000-s2 | code: 56.7 57.9 57.5 58.6 57.6 | warm avg 57.9 | acc 88.3%
+iq2-c2000-s2 | WARM MEAN chat 55.5 code 57.9
+ARM iq2-c2000-s4 | filling the GPU's expert cache (2158 experts, 2.00 GiB | free 526MiB (end 522)
+iq2-c2000-s4 | chat: 50.9 51.5 54.6 54.4 55.0 | warm avg 53.9 | acc 59.3%
+iq2-c2000-s4 | code: 59.6 62.3 64.5 62.3 61.4 | warm avg 62.6 | acc 73.4%
+iq2-c2000-s4 | WARM MEAN chat 53.9 code 62.6
+ARM iq2-c2400-noq8 | filling the GPU's expert cache (2590 experts, 2.40 GiB | free 420MiB (end 418)
+iq2-c2400-noq8 | chat: 59.0 58.2 59.4 57.7 59.0 | warm avg 58.6 | acc 69.8%
+iq2-c2400-noq8 | code: 63.8 69.5 63.7 64.7 62.5 | warm avg 65.1 | acc 81.4%
+iq2-c2400-noq8 | WARM MEAN chat 58.6 code 65.1
+ARM iq2-c2000-pcie15 | filling the GPU's expert cache (2158 experts, 2.00 GiB | free 538MiB (end 536)
+iq2-c2000-pcie15 | chat: 57.1 54.8 61.4 56.1 56.8 | warm avg 57.3 | acc 68.9%
+iq2-c2000-pcie15 | code: 64.5 64.8 63.9 65.8 67.0 | warm avg 65.4 | acc 83.6%
+iq2-c2000-pcie15 | WARM MEAN chat 57.3 code 65.4
+ARM iq2-combo | filling the GPU's expert cache (2590 experts, 2.40 GiB | free 420MiB (end 418)
+iq2-combo | chat: 54.0 63.5 57.8 62.4 57.1 | warm avg 60.2 | acc 70.3%
+iq2-combo | code: 62.0 68.3 66.0 66.4 66.2 | warm avg 66.7 | acc 83.1%
+iq2-combo | WARM MEAN chat 60.2 code 66.7
+ARM iq2-combo-p30 | filling the GPU's expert cache (2590 experts, 2.40 GiB | free 420MiB (end 418)
+iq2-combo-p30 | chat: 58.7 57.3 57.8 62.0 61.2 | warm avg 59.6 | acc 74.1%
+iq2-combo-p30 | code: 63.0 64.2 61.9 63.9 65.7 | warm avg 63.9 | acc 80.8%
+iq2-combo-p30 | WARM MEAN chat 59.6 code 63.9
+ARM iq2-combo-b | filling the GPU's expert cache (2590 experts, 2.40 GiB | free 420MiB (end 418)
+iq2-combo-b | chat: 54.2 63.5 57.1 56.4 59.0 | warm avg 59.0 | acc 68.3%
+iq2-combo-b | code: 63.5 64.7 66.5 65.2 63.5 | warm avg 65.0 | acc 80.8%
+iq2-combo-b | WARM MEAN chat 59.0 code 65.0
+ARM iq2-combo-c2600 | filling the GPU's expert cache (2679 experts, 2.48 GiB | free 334MiB (end 332)
+iq2-combo-c2600 | chat: 55.4 55.6 59.4 57.9 56.9 | warm avg 57.5 | acc 65.6%
+iq2-combo-c2600 | code: 62.1 65.6 67.6 65.4 64.4 | warm avg 65.8 | acc 80.4%
+iq2-combo-c2600 | WARM MEAN chat 57.5 code 65.8
+ARM q4km-auto | filling the GPU's expert cache (2374 experts, 2.20 GiB | free 334MiB (end 332)
+q4km-auto | chat: 55.8 58.7 60.7 57.2 60.5 | warm avg 59.3 | acc 70.9%
+q4km-auto | code: 61.3 64.0 63.4 66.6 63.4 | warm avg 64.3 | acc 79.4%
+q4km-auto | WARM MEAN chat 59.3 code 64.3
+ARM q4km-auto | filling the GPU's expert cache (895 experts, 1.64 GiB | free 586MiB (end 584)
+q4km-auto | chat: 46.5 48.1 46.8 47.4 46.1 | warm avg 47.1 | acc 67.6%
+q4km-auto | code: 51.9 52.8 53.9 53.3 55.2 | warm avg 53.8 | acc 82.1%
+q4km-auto | WARM MEAN chat 47.1 code 53.8
+ARM q4km-tuned | filling the GPU's expert cache (1036 experts, 1.90 GiB | free 322MiB (end 320)
+q4km-tuned | chat: 46.0 48.4 50.1 48.9 47.2 | warm avg 48.6 | acc 68.4%
+q4km-tuned | code: 52.7 53.6 52.7 55.0 53.8 | warm avg 53.8 | acc 81.4%
+q4km-tuned | WARM MEAN chat 48.6 code 53.8

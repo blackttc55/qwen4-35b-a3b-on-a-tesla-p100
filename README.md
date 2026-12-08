@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B on a Tesla P100 (16 GB) — Strata 0.1.77, SM60
 
-**80 tok/s chat / 90 tok/s code decode, 817–826 tok/s prefill — on a single 2016 Pascal card with no
+**89 tok/s chat / 100 tok/s code decode, 817 tok/s prefill — on a single 2016 Pascal card with no
 tensor cores, at its factory 1328 MHz ceiling.**
 
 Qwen4-35B-A3B is a 35B-parameter MoE (3B active, 256 experts top-8) shipped as 32 GB of GGUF. This
@@ -10,12 +10,12 @@ arm, and the rejected knobs.
 
 | | |
 |---|---|
-| Model | `Qwen4-35B-A3B-abliterated-UD-IQ4_XS` (IQ4_XS, 32 GB on disk) + 2026-12-07 MTP draft head |
+| Model | `Qwen4-35B-A3B-abliterated-UD-Q4_K_M` (35.5 GB on disk) + 2026-12-07 MTP draft head |
 | Engine | Strata **0.1.77** (`v0.2.29`), `q4_lite` geometry, CUDA 12.9, **sm_60 only** |
 | Card | Tesla P100-PCIE-16GB, GP100, sm_60, 16 GiB HBM2, 1328 MHz / 715 MHz (firmware max) |
-| Decode | **81.3 chat / 90.7 code tok/s** (warm mean, 256-token generations, T=0) |
-| Prefill | **716 @3.2K · 817 @18K · 826 @23K tok/s** |
-| Resident experts | 5,325 / 5,325 in 8.45 GiB of VRAM → **96.6%** cache hit rate |
+| Decode | **89.2 chat / 99.6 code tok/s** (Q4_K_M, warm mean, 256-token generations, T=0) |
+| Prefill | **817 @18K · 721 @156K tok/s** |
+| Resident experts | 3,803 / 10,240 in 6.97 GiB of VRAM — **37% residency is enough** (see the quant sweep) |
 | Context | 262,144 tokens (`--kv int8`, 32,768 KV cells resident) |
 | Host | i9-9820X (10C/20T), 64 GiB DDR4-2400, CachyOS kernel 7.3.8, driver 580.196.07 |
 
@@ -25,13 +25,14 @@ arm, and the rejected knobs.
 
 ```
 GPU: Tesla P100 16 GB, sm_60, 1328 MHz (max), 209–241 W of 250 W, 51–53 °C
-Chat  81.3 tok/s      Code  90.7 tok/s      Draft acceptance 70% / 84%
-Prefill 817 tok/s @18K, 826 @23K              Load time 25 s
+Chat  89.2 tok/s      Code  99.6 tok/s      Draft acceptance 67% / 81%   (Q4_K_M)
+Prefill 817 tok/s @18K, 721 @156K             Load time 30 s
 ```
 
-This is **~1.6× the same engine on a GTX 1070** (47–60 tok/s) and **~1.8× llama.cpp on the same P100**
-(48.4 / 45.9 tok/s), and it lands at the throughput of the **two-card P100 layer split** from the
-previous engine generation (79–81 tok/s) using one card.
+That is **+10% chat / +10% code over the IQ4_XS configuration** this box served before the sweep, on the
+same engine and the same card — the quant family, not the bytes, decided it. Against a GTX 1070 on the
+same engine (59–61 / 65–67 tok/s with the best 2-bit) it is **~1.5×**, and against llama.cpp on the same
+P100 (48.4 / 45.9 tok/s) it is **~2.1×**.
 
 ---
 
@@ -244,6 +245,30 @@ Per-run spread is **±3–4 tok/s**, so:
 chunks win outright. 8192 → 16384 is +2.6%; 16384 → 32768/65536 adds nothing measurable, so 16384 is
 the pick (smaller transient buffer than 32768 at the same speed).
 
+
+### Quant sweep on one P100 — Q4_K_M wins, and residency is not the reason
+
+Same harness, same 0.1.77 sm60 binary, same drafter, spec 3, 256-token generations:
+
+| quant | experts in RAM | resident in VRAM | chat | code |
+|---|---:|---|---:|---:|
+| IQ4_XS (previous live) | 17.45 GiB | 5,325 / 10,240 (52%) | 81.3 | 90.7 |
+| IQ2_XS | 9.48 GiB | 9,961 / 10,240 (**97%**) | 83.7 | 86.0 |
+| **Q4_K_M (live)** | 18.77 GiB | 3,803 / 10,240 (**37%**) | **89.2** | **99.6** |
+
+Q4_K_M keeps **37% of its experts on the card** and still beats the configs holding 52% and 97%. Decode
+here is bounded by the dequant kernel, not by weight bytes: Q4_K/Q5_K are plain scale multiplies, while
+IQ4_XS and IQ2_S are 256-entry grid lookups that Pascal runs slowly. That is also why a 2-bit build of
+this model measured +0.6% earlier (79.1 vs 78.6) — fewer bytes cannot help a lookup-bound window.
+
+Tuning arms on the P100 (cache / pcie-frac / `STRATA_Q8_SM60`): 4,200 → 88.5/101.2, **5,200 → 89.4/102.2**,
+6,500 → 89.3/98.6, and **`STRATA_Q8_SM60=0` costs 15%** (74.2/83.2). Keep Q8 on for GP100.
+
+On the **GTX 1070** the ordering inverts, because 8 GB makes residency the binding term: IQ2_XS
+(2,590 experts, 82% hit) **59–61 / 65–67** > IQ4_XS (855, ~50%) 53.4/60.9 > Q4_K_M (~600, ~35%)
+48.6/53.8. Best 1070 arm: `--expert-cache 2400 --pcie-frac 0.15` + `STRATA_Q8_SM60=0`, spec 3 — the
+one place where dropping Q8 helps (+1.5%).
+
 ### Telemetry during the run
 
 Sampled with `nvidia-smi dmon -i 1` ([`results/dmon-run.log`](results/dmon-run.log)):
@@ -337,9 +362,10 @@ Method discipline used for every number above:
 ```
 README.md                     this page
 configs/
-  strata-qwen-q4-077.json     LIVE config (spec 3, prefill 16384, single P100)
+  strata-qwen-p100-q4km-tuned.json   **LIVE** config (Q4_K_M, cache 4600, pcie 0.15, prefill 16384)
+  strata-qwen-q4-077.json     previous LIVE config (IQ4_XS, cache auto)
   variants/                   the arms measured above (prefill 8192/32768/65536, spec 4, 0.1.75 A/B)
-  reference/                  GTX 1070 config on the same engine, for comparison
+  reference/                  GTX 1070 configs (IQ4_XS on 0.1.77, and the tuned IQ2_XS one)
 scripts/
   build-q4lite-0177-sm60.sh   one-command sm_60 rebuild
   serve.sh                    launcher (must run from Strata's terminal/ dir)
@@ -350,6 +376,8 @@ results/
   bench-p100-0177.txt         raw per-run numbers for every arm
   dmon-run.log                nvidia-smi dmon during the final benchmark
   engine-decode-timing.txt    engine-side window breakdown
+  1070-iq2-sweep.txt          every 1070 arm (cache / spec / pcie / Q8) with per-run numbers
+  p100-q4km-sweep.txt         P100 Q4_K_M arms, done in the same harness
   env.txt                     hardware / driver / CUDA / engine inventory
 ```
 

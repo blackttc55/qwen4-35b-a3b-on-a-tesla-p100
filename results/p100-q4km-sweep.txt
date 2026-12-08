@@ -1,0 +1,17 @@
+ARM q4km-c4200 |  | free 546MiB
+q4km-c4200 | code: 97.5 101.4 101.9 99.9 101.5 | warm avg 101.2 | acc 82.5%
+q4km-c4200 | prefill 65 tok/s over 5 tokens
+q4km-c4200 | WARM MEAN chat 88.5 code 101.2
+ARM q4km-c5200 | filling the GPU's expert cache (5011 experts, 9.18 GiB | free 434MiB
+q4km-c5200 | code: 80.3 83.3 85.0 82.5 82.2 | warm avg 83.2 | acc 81.6%
+q4km-c5200 | prefill 818 tok/s over 18079 tokens
+q4km-c5200 | WARM MEAN chat 74.2 code 83.2
+ARM q4km-c5200-q8 | filling the GPU's expert cache (3803 experts, 6.97 GiB | free 434MiB
+q4km-c5200-q8 | code: 101.0 99.4 100.5 104.2 104.8 | warm avg 102.2 | acc 85.3%
+q4km-c5200-q8 | prefill 817 tok/s over 18079 tokens
+q4km-c5200-q8 | WARM MEAN chat 89.4 code 102.2
+ARM q4km-c6500 | filling the GPU's expert cache (3803 experts, 6.97 GiB | free 434MiB
+q4km-c6500 | code: 97.5 96.1 101.4 99.2 97.8 | warm avg 98.6 | acc 81.2%
+q4km-c6500 | prefill 817 tok/s over 18079 tokens
+q4km-c6500 | WARM MEAN chat 89.3 code 98.6
+filling the GPU's expert cache (3803 experts, 6.97 GiB of VRAM) ...
