@@ -276,6 +276,24 @@ smallest expert set that still answers well is the fastest one on 8 GB. Needs `v
 `strata 0.1.77` (low-bit expert types 16/17/19/22/29); on older engines an IQ1_S file will not load.
 Write-up: [1070 repo RESULTS-1070-QUANT-SWEEP-2026-12-09](https://github.com/blackttc55/qwen4-35b-on-a-gtx-1070).
 
+### 8 GB vs 16 GB — the two cards side by side (2026-12-09)
+
+The same eight quant tiers were swept on a GTX 1070 as well, each card tuned to its own ceiling.
+Full page: **[docs/compare.html](https://blackttc55.github.io/qwen4-35b-a3b-on-a-tesla-p100/compare.html)**
+· data: [`results/comparison-2026-12-09.json`](results/comparison-2026-12-09.json).
+
+| | GTX 1070 8 GB | Tesla P100 16 GB |
+|---|---|---|
+| best tier at full speed | UD-IQ1_S, 6.89 GiB experts, **93.5%** resident | UD-Q4_K_M, 18.77 GiB experts, 89% resident |
+| decode chat / code | 67.3 / 76.0 | **91.3 / 102.9** (8K ctx) · 88.2 / 100.6 (256K ctx) |
+| prefill @7.2K / 28.9K | 404 / 396 | **707 / 722** |
+| context | 8K tuned, 32K possible (-3%) | 256K, no decode penalty |
+| **ratio** | — | **1.35× decode, 1.75× prefill** |
+
+The 1070's ladder is monotone in expert bytes (smaller file → more resident → faster); the P100's is flat
+above ~9 GiB because everything fits. That is also what makes `STRATA_Q8_SM60=0` a *win* on the P100 at
+100% residency (IQ2_XS 86.7/90.3 off vs 78.9/88.9 on) and a *loss* at 89% (Q4_K_M 73.2/84.2 off).
+
 ### Telemetry during the run
 
 Sampled with `nvidia-smi dmon -i 1` ([`results/dmon-run.log`](results/dmon-run.log)):

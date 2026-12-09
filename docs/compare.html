@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8 GB vs 16 GB Pascal: GTX 1070 and Tesla P100 on the same 35B MoE</title>
+<style>
+  :root { --bg:#0d1117; --panel:#161b22; --line:#30363d; --fg:#e6edf3; --dim:#9aa4af; --acc:#3fb950; --acc2:#58a6ff; --warn:#d29922; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  .wrap { max-width:960px; margin:0 auto; padding:48px 24px 96px; }
+  h1 { font-size:2rem; line-height:1.25; margin:0 0 8px; letter-spacing:-0.02em; }
+  h2 { font-size:1.25rem; margin:44px 0 12px; padding-bottom:6px; border-bottom:1px solid var(--line); }
+  h3 { font-size:1rem; margin:26px 0 8px; color:var(--acc2); }
+  .sub { color:var(--dim); font-size:1.02rem; margin:0 0 28px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin:24px 0 8px; }
+  .kpi { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .kpi .n { font-size:1.7rem; font-weight:650; color:var(--acc); letter-spacing:-0.02em; }
+  .kpi .l { color:var(--dim); font-size:.85rem; text-transform:uppercase; letter-spacing:.06em; }
+  table { width:100%; border-collapse:collapse; margin:14px 0; font-size:.94rem; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--dim); font-weight:600; font-size:.82rem; text-transform:uppercase; letter-spacing:.05em; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  tr.hi td { background:rgba(63,185,80,.08); font-weight:600; }
+  code, pre { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.88rem; }
+  code { background:#1f2630; padding:.1em .35em; border-radius:4px; }
+  pre { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px; overflow-x:auto; }
+  pre code { background:none; padding:0; }
+  a { color:var(--acc2); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  .note { border-left:3px solid var(--warn); background:rgba(210,153,34,.08); padding:10px 14px; border-radius:0 8px 8px 0; margin:16px 0; }
+  .muted { color:var(--dim); font-size:.9rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>8 GB vs 16 GB Pascal on a 35B-A3B MoE — where the second 8 GB actually goes</h1>
+<p class="sub">GTX 1070 (GP104, 8 GB, sm_61) and Tesla P100 (GP100, 16 GB, sm_60) running the same
+<code>Qwen4-35B-A3B</code> in the same engine, each tuned to its own ceiling. Swept 2026-12-09 on one box:
+i9-9820X at 4.6 GHz all-core, 4×16 GB DDR4-2400, driver 580.196.07, Strata 0.1.77 (v0.2.29).</p>
+
+<div class="kpis">
+  <div class="kpi"><div class="n">91.3 / 102.9</div><div class="l">P100, decode chat/code tok/s</div></div>
+  <div class="kpi"><div class="n">67.3 / 76.0</div><div class="l">1070, decode chat/code tok/s</div></div>
+  <div class="kpi"><div class="n">1.35×</div><div class="l">decode, 16 GB vs 8 GB</div></div>
+  <div class="kpi"><div class="n">1.75×</div><div class="l">prefill, 16 GB vs 8 GB</div></div>
+</div>
+
+<p>Two numbers matter and they say different things. Decode is <strong>1.35×</strong> — real, but the card
+is not 1.35× the chip. Prefill is <strong>1.75×</strong> — and that gap is not a clock difference at all,
+it is the expert working set fitting in VRAM. Both cards do the same job; the extra 8 GB changes
+<em>which</em> quant you can run anyway, <em>how much context</em> you get, and <em>how often the host
+CPU has to be involved</em>.</p>
+
+<h2>The two tuned configurations</h2>
+<table>
+  <tr><th>card</th><th>what fits</th><th class="n">decode chat/code</th><th class="n">prefill</th><th>context</th></tr>
+  <tr class="hi"><td><strong>Tesla P100 16 GB</strong><br><span class="muted">1328 MHz SM / 715 memory, 250 W</span></td>
+      <td>UD-Q4_K_M — <strong>18.77 GiB</strong> of experts, 4,000 of 10,240 slots resident (89% hit)</td>
+      <td class="n"><strong>91.3</strong> / <strong>102.9</strong><br><span class="muted">256K context: 88.2 / 100.6</span></td>
+      <td class="n">707–722 tok/s<br><span class="muted">611–635 at 62–97K</span></td>
+      <td>256K native</td></tr>
+  <tr class="hi"><td><strong>GTX 1070 8 GB</strong><br><span class="muted">1923 MHz boost, ~70 W, display card</span></td>
+      <td>UD-IQ1_S — <strong>6.89 GiB</strong> of experts, <strong>93.5%</strong> resident at 3,800 slots</td>
+      <td class="n"><strong>67.3</strong> / <strong>76.0</strong><br><span class="muted">16K ctx: 65.2 / 76.9</span></td>
+      <td class="n">404–405 tok/s</td>
+      <td>8K tuned, 32K works (-3%)</td></tr>
+</table>
+
+<p class="muted">256-token generations, temperature 0, thinking off, 8 reps, warm mean of 7, engine-side
+timings. Full sweeps: <a href="../results/comparison-2026-12-09.json">results/comparison-2026-12-09.json</a>.</p>
+
+<h2>1. The quant ladder, both cards</h2>
+<table>
+  <tr><th>tier</th><th class="n">experts</th><th class="n">1070 chat</th><th class="n">1070 code</th><th class="n">1070 hit</th>
+      <th class="n">P100 chat</th><th class="n">P100 code</th><th class="n">P100 hit</th></tr>
+  <tr><td>UD-Q4_K_M (abl)</td><td class="n">18.77 GiB</td><td class="n">48.6</td><td class="n">53.8</td><td class="n">~35%</td><td class="n"><strong>88.2</strong></td><td class="n"><strong>100.6</strong></td><td class="n">89%</td></tr>
+  <tr><td>UD-Q3_K_XL (abl)</td><td class="n">15.03 GiB</td><td class="n">50.1</td><td class="n">56.6</td><td class="n">65%</td><td class="n">85.8</td><td class="n">96.0</td><td class="n">96%</td></tr>
+  <tr><td>UD-IQ3_XXS</td><td class="n">13.20 GiB</td><td class="n">51.7</td><td class="n">56.6</td><td class="n">72%</td><td class="n">82.1</td><td class="n">87.4</td><td class="n">99%</td></tr>
+  <tr><td>UD-Q2_K_XL (abl)</td><td class="n">12.36 GiB</td><td class="n">55.1</td><td class="n">62.2</td><td class="n">75%</td><td class="n">85.4</td><td class="n">93.4</td><td class="n">99%</td></tr>
+  <tr><td>UD-IQ4_XS (abl)</td><td class="n">17.45 GiB</td><td class="n">53.4</td><td class="n">60.9</td><td class="n">50%</td><td class="n">81.4</td><td class="n">91.4</td><td class="n">97%</td></tr>
+  <tr><td>UD-IQ2_XS (abl)</td><td class="n">9.48 GiB</td><td class="n">60.5</td><td class="n">66.2</td><td class="n">82%</td><td class="n"><strong>86.7</strong></td><td class="n">90.3</td><td class="n"><strong>100%</strong></td></tr>
+  <tr><td>UD-IQ1_M</td><td class="n">7.89 GiB</td><td class="n">66.1</td><td class="n">75.0</td><td class="n">90%</td><td class="n">83.2</td><td class="n">97.9</td><td class="n">99.5%</td></tr>
+  <tr class="hi"><td>UD-IQ1_S</td><td class="n">6.89 GiB</td><td class="n"><strong>67.3</strong></td><td class="n"><strong>76.0</strong></td><td class="n"><strong>93.5%</strong></td><td class="n">86.0</td><td class="n">95.6</td><td class="n">99.7%</td></tr>
+</table>
+
+<p>The 1070's ordering is <strong>monotone in expert bytes</strong>: smaller file, more of it resident,
+faster. The P100's is <strong>flat</strong> — every tier above ~9 GiB lands in the same 82–96 tok/s band,
+because 16 GB lets any of them hold 89–100% of its experts, and once residency is solved the difference
+between the quants is kernel cost, not traffic. That is why the P100 can run the <em>biggest</em> quant
+(Q4_K_M, 18.77 GiB) at the highest speed while the 1070 can only run its <em>smallest</em>.</p>
+
+<h2>2. What the extra 8 GB buys, concretely</h2>
+
+<h3>(a) A bigger, better quant at full speed</h3>
+<p>The 1070 runs IQ1_S because that is what fits. The P100 runs <strong>Q4_K_M — 2.7× the expert
+bytes</strong> — and is still faster than the 1070 on IQ1_S. If you care about text quality, that is the
+headline: on 8 GB the format choice is forced by VRAM, on 16 GB it is a free choice.</p>
+
+<h3>(b) 100% expert residency, which then lets you turn a flag off</h3>
+<p>On the P100, IQ2_XS (9.48 GiB) fits <em>entirely</em>: cache 11,400 slots, <strong>100.0% hit</strong>.
+Once nothing is spilling, <code>STRATA_Q8_SM60=0</code> stops hurting and starts helping —
+<strong>86.7 / 90.3 with Q8 off vs 78.9 / 88.9 with Q8 on</strong> (+10% chat). On the 1070 Q8 stays off
+too, but for the opposite reason: there the Q8 dense packing costs VRAM the cache needs.</p>
+
+<h3>(c) Prefill: 1.75× at identical prompt size</h3>
+<table>
+  <tr><th>prompt</th><th class="n">P100 tok/s</th><th class="n">1070 tok/s</th><th class="n">ratio</th></tr>
+  <tr><td>7.2K tokens</td><td class="n">707</td><td class="n">404</td><td class="n">1.75×</td></tr>
+  <tr><td>14.5K tokens</td><td class="n">715</td><td class="n">405</td><td class="n">1.77×</td></tr>
+  <tr><td>28.9K tokens</td><td class="n">722</td><td class="n">396</td><td class="n">1.82×</td></tr>
+  <tr><td>38.9K tokens</td><td class="n">678</td><td class="n">— (8 GB cannot serve this)</td><td class="n">—</td></tr>
+  <tr><td>62K / 97K tokens</td><td class="n">611 / 635</td><td class="n">—</td><td class="n">—</td></tr>
+</table>
+<p>Prefill touches <em>every</em> expert, so it is the workload that punishes a card for holding only
+6.9 GiB of them: on the 1070 a long prompt is a stream of PCIe fetches and host computes. The P100 at
+89–100% residency is doing the same work almost entirely on-card. The clocks are not the story here —
+GP100's SM is barely faster per clock than GP104's — the residency is.</p>
+
+<h3>(d) Context that does not cost decode</h3>
+<p>P100 at 256K context still measures 88.2 / 100.6; dropping to 8K only buys 91.3 / 102.9 (+3.5% chat,
++2.3% code) because at 100% residency there is nothing left to free. On the 1070, context and cache are
+in direct competition in the same 8 GB: 8K → 67.3/76.0, 16K → 65.2/76.9, 32K → 65.2/75.5, and every KiB
+of KV comes out of the expert cache (hit 93.5% → 85.8%).</p>
+
+<h2>3. What the 1070 still wins</h2>
+<ul>
+  <li><strong>Tokens per dollar.</strong> A used 1070 is a fraction of a P100-16GB, and it does 74% of
+      the P100's decode.</li>
+  <li><strong>Tokens per watt.</strong> Decode on both cards is host-RAM bound: the P100 sits at ~60 W of
+      its 250 W limit and the 1070 at ~70 W. But the 1070 needs no blower, no EPS 8-pin, no server
+      airflow, and it can drive the monitor.</li>
+  <li><strong>It is a display card on the same box.</strong> Everything on the 1070 here ran while it was
+      driving the desktop.</li>
+</ul>
+
+<h2>4. Method, and what is noise</h2>
+<ul>
+  <li>One engine per arm, fresh load, 8 × 256-token generations per prompt, warm mean of the last 7,
+      engine-side <code>timings.predictions_per_second</code>. Run-to-run spread ±2–3 tok/s.</li>
+  <li>Expert cache ramped until VRAM headroom hit 339 MiB (1070) / 418 MiB (P100), then
+      <code>--pcie-frac</code>, <code>STRATA_Q8_SM60</code> and <code>--spec</code> swept one at a time
+      from the winner. The other card's engine was stopped for every arm.</li>
+  <li>CPU fixed at 4.6 GHz all-core / <code>performance</code> for both cards. A measured 4.4 → 4.6 A/B
+      on the 1070 is worth +1.6% chat / +2.4% code — small, because both cards are residency-bound, not
+      host-bound.</li>
+  <li><strong>spec depth:</strong> 3 is right for both cards, with one exception — Q4_K_M on the P100 gains
+      <strong>+4% code</strong> at <code>--spec 4</code> (100.6 → 104.6) at unchanged chat, verified twice.
+      At lower residency spec 4 was previously measured <em>worse</em>, so this is a high-residency effect,
+      not a general upgrade.</li>
+  <li>Prefill probes use <code>pf.py</code> (filler prompt, <code>max_tokens 8</code>) and report the
+      actual token count, not the requested one.</li>
+</ul>
+
+<div class="note">
+<strong>Bottom line.</strong> Double the VRAM is worth <strong>+35% decode, +75% prefill</strong> and
+changes what you can run at all: 4-bit weights at 89% residency and 256K context on the P100, versus a
+2-bit-ish 6.89 GiB expert set at 93% residency and 8–16K context on the 1070. If you are choosing between
+them for MoE inference and both fit the budget, the P100's 16 GB buys real, measurable headroom. If you
+already own a 1070, shrink the quant until the experts live in VRAM — that is where all the speed is.
+</div>
+
+<p class="muted">Reproduce: harnesses, configs and raw per-arm JSON live in
+<a href="https://github.com/blackttc55/qwen4-35b-on-a-gtx-1070">qwen4-35b-on-a-gtx-1070</a>
+(<code>sweep_1070.py</code>, <code>sweep_p100.py</code>, <code>refine_*.py</code>, <code>prefill_probe.py</code>).
+P100 engine: <code>v0.2.29</code> / <code>strata 0.1.77</code>, sm_60 build, Q4_K_M pack, 3,803 experts
+resident at 256K context. 1070 engine: same source, sm_61 build, IQ1_S pack.</p>
+
+</div>
+</body>
+</html>
