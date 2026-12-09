@@ -266,8 +266,15 @@ Tuning arms on the P100 (cache / pcie-frac / `STRATA_Q8_SM60`): 4,200 → 88.5/1
 
 On the **GTX 1070** the ordering inverts, because 8 GB makes residency the binding term: IQ2_XS
 (2,590 experts, 82% hit) **59–61 / 65–67** > IQ4_XS (855, ~50%) 53.4/60.9 > Q4_K_M (~600, ~35%)
-48.6/53.8. Best 1070 arm: `--expert-cache 2400 --pcie-frac 0.15` + `STRATA_Q8_SM60=0`, spec 3 — the
-one place where dropping Q8 helps (+1.5%).
+48.6/53.8. Best 1070 arm at the time: `--expert-cache 2400 --pcie-frac 0.15` + `STRATA_Q8_SM60=0`, spec 3.
+
+**2026-12-09 — the 1070 sweep went lower and got faster.** Seven tiers (IQ1_S, IQ1_M, IQ2_XS, Q2_K_XL,
+IQ3_XXS, Q3_K_XL, Q4_K_M) on the same harness: **UD-IQ1_S now leads at 67.3 chat / 76.0 code** on a
+6.89 GiB expert set — **93.5% resident** at a 3800-slot cache, `--pcie-frac 0.05`, `STRATA_Q8_SM60=0`.
+That is +13%/+17% over IQ2_XS, and it is the same residency physics read from the other end: the
+smallest expert set that still answers well is the fastest one on 8 GB. Needs `v0.2.29` /
+`strata 0.1.77` (low-bit expert types 16/17/19/22/29); on older engines an IQ1_S file will not load.
+Write-up: [1070 repo RESULTS-1070-QUANT-SWEEP-2026-12-09](https://github.com/blackttc55/qwen4-35b-on-a-gtx-1070).
 
 ### Telemetry during the run
 

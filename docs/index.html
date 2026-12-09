@@ -107,6 +107,10 @@ and 97%. Decode is bounded by the dequant kernel, not the bytes: Q4_K/Q5_K are p
 IQ4_XS/IQ2_S are 256-entry grid lookups that Pascal runs slowly. Tuning: cache 5,200 / pcie 0.15 was
 best (89.4/102.2); <code>STRATA_Q8_SM60=0</code> costs 15% here. On the GTX 1070 the ordering inverts —
 8 GB makes residency binding: IQ2_XS 59–61 / 65–67 &gt; IQ4_XS 53.4/60.9 &gt; Q4_K_M 48.6/53.8.</p>
+<p><strong>2026-12-09:</strong> seven-tier sweep on the same 1070 moves the win to <strong>UD-IQ1_S —
+67.3 chat / 76.0 code tok/s</strong>, 93.5% of a 6.89 GiB expert set resident in 8 GB (+13%/+17% over
+IQ2_XS). Requires <code>strata 0.1.77</code> / <code>v0.2.29</code>, which added the low-bit expert types.
+<a href="https://github.com/blackttc55/qwen4-35b-on-a-gtx-1070">Write-up and harness</a>.</p>
 
 <h2>Configuration</h2>
 <pre><code>{
