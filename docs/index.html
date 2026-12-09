@@ -150,11 +150,15 @@ utilisation at the 1328 MHz ceiling. A 2-bit quant of the same model (29% fewer 
 +0.6% — quantisation cannot buy speed here. Core clock is the only decode lever, and it is already maxed.</div>
 
 <h2>Compare</h2>
+<p><strong>8 GB vs 16 GB, same model, same harness, each card at its own ceiling:</strong>
+<a href="compare.html">see the full comparison page</a> — 1070 67.3/76.0 on UD-IQ1_S (93.5% resident)
+vs P100 91.3/102.9 on UD-Q4_K_M (89% resident, 256K context): <strong>+35% decode, +75% prefill</strong>.</p>
 <table>
   <tr><th>Setup</th><th class="n">chat / code tok/s</th><th>Note</th></tr>
   <tr class="hi"><td>1× P100, Strata 0.1.77</td><td class="n">81.3 / 90.7</td><td>this page</td></tr>
   <tr><td>2× P100 layer split, Strata 0.1.74</td><td class="n">79–81</td><td>1251 prefill @26K vs 826 here</td></tr>
   <tr><td>1× P100, llama.cpp b13046</td><td class="n">48.4 / 45.9</td><td>same card, spec 1, <code>-cmoe</code></td></tr>
+  <tr class="hi"><td><strong>GTX 1070 8 GB, UD-IQ1_S, tuned</strong></td><td class="n"><strong>67.3 / 76.0</strong></td><td><a href="compare.html">full 8-tier comparison</a> — 93.5% of experts resident, 404 tok/s prefill</td></tr>
   <tr><td>GTX 1070, Strata 0.1.77-sm61</td><td class="n">47.4–60.5</td><td>card also drives the display</td></tr>
   <tr><td>GTX 1070, llama.cpp b13046</td><td class="n">33.6 / 38.7</td><td>2000 MiB expert cache, share 0.99</td></tr>
 </table>
